@@ -1,23 +1,15 @@
-#!/usr/bin/python
-#python setup.py -p /media/DATA/slide-button-not-working.mp4 -f 11999 -t 50 -s /media/DATA/testpics/
+#!/usr/bin/env python3
+#python3 setup.py -p /media/DATA/slide-button-not-working.mp4 -f 11999 -t 50 -s /media/DATA/testpics/
 
 import sys
 import numpy as np
 import cv2
 import argparse
 from PIL import Image
-import os
-from os import listdir
-from os.path import isfile, join, abspath
-import imghdr
-import uuid
-import shutil
 import functools
 
 class FileItem:
-    def __init__(self):
-        self.h = ""
-    def __init__(self, hash1):
+    def __init__(self, hash1=""):
         self.h = hash1
     def __repr__(self):
         return " \n\n======== FileItem with hash:%d" % (self.h)
@@ -29,9 +21,10 @@ def bitLeftShift(x, e):
 def avhash(im):
     if not isinstance(im, Image.Image):
         im = Image.open(im)
-    im = im.resize((8, 8), Image.ANTIALIAS).convert('L')
-    avg = functools.reduce(lambda x,y : x + y, im.getdata()) / 64.
-    return functools.reduce(bitLeftShift, enumerate(map(lambda i: 0 if i < avg else 1, im.getdata())), 0)
+    im = im.resize((8, 8), Image.Resampling.LANCZOS).convert('L')
+    pixels = im.get_flattened_data()
+    avg = functools.reduce(lambda x, y: x + y, pixels) / 64.
+    return functools.reduce(bitLeftShift, enumerate(map(lambda i: 0 if i < avg else 1, pixels)), 0)
 
 def hamming(h1, h2):
     h, d = 0, h1 ^ h2
@@ -61,7 +54,7 @@ if __name__ == '__main__':
     ap.add_argument("-d", "--debug", type=bool, default=False, help="enable show image")
     ap.add_argument("-t", "--threshold", type=float, default=60.0, help="focus measures that fall below this value will be considered 'blurry'")
     ap.add_argument("-rd", "--removeduplicate", type=bool, default=False, help="Enable remove duplicate")
-    ap.add_argument("-max", "--percentsame", required = False, default=95, help = "Max percent same value default 95%")
+    ap.add_argument("-max", "--percentsame", required = False, default=95, help = "Max percent same value default 95%%")
     args = vars(ap.parse_args())
     
     videoPath = args['path']
@@ -116,6 +109,8 @@ if __name__ == '__main__':
     while(indx < totalFrames):
         # Capture frame-by-frame
         ret, frame = cap.read()
+        if not ret:
+            break
         # Display the resulting frame
         indx = int(cap.get(cv2.CAP_PROP_POS_FRAMES))
 

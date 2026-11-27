@@ -1,7 +1,7 @@
 # Extract Image from Video
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.x-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![OpenCV](https://img.shields.io/badge/OpenCV-Video%20Processing-green.svg?logo=opencv&logoColor=white)](https://opencv.org/)
 
 A lightweight Python CLI tool for extracting sharp, non-duplicate PNG image frames from MP4 and AVI videos using OpenCV, Laplacian blur detection, and perceptual average-hash deduplication.
@@ -29,8 +29,7 @@ extract-image-from-video/
 
 ## Prerequisites
 
-- Python 3.x
-- OpenCV (`opencv-python`) installed in your Python environment (required by `setup.py` in addition to `requirements.txt`)
+- Python 3.11+
 
 ## Getting Started
 
@@ -45,7 +44,6 @@ extract-image-from-video/
 
    ```bash
    pip install -r requirements.txt
-   pip install opencv-python
    ```
 
 ## Usage
@@ -84,6 +82,10 @@ python setup.py -p input.mp4 -s ./output/ -e True -rd True -max 95 -d True
 | `-t` | `--threshold` | No | `60.0` | Minimum Laplacian focus score; frames below this value are skipped as blurry |
 | `-rd` | `--removeduplicate` | No | `False` | Enable perceptual-hash duplicate frame removal (e.g., `-rd True`) |
 | `-max` | `--percentsame` | No | `95` | Maximum allowed similarity percentage (`0–100`) between consecutive frames when deduplicating |
+
+## Legacy Version
+
+The original legacy version of this project is archived under the [`v0.1.0-legacy`](https://github.com/trinhbiendich/extract-image-from-video/releases/tag/v0.1.0-legacy) GitHub Release.
 
 ## License
 
