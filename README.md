@@ -1,30 +1,90 @@
-# Extract-image-from-video
+# Extract Image from Video
 
-### How to use
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.x-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-Video%20Processing-green.svg?logo=opencv&logoColor=white)](https://opencv.org/)
 
-* Before pls install requirement module bay command
-```bash
-pip install -r requirements.txt
+A lightweight Python CLI tool for extracting sharp, non-duplicate PNG image frames from MP4 and AVI videos using OpenCV, Laplacian blur detection, and perceptual average-hash deduplication.
+
+## Key Features
+
+- **Video Frame Extraction**: Reads MP4 and AVI videos frame by frame via OpenCV (`cv2.VideoCapture`) and exports selected frames as zero-padded PNG images (`00001.png`, `00002.png`, etc.).
+- **Blur Filtering**: Evaluates frame sharpness using the OpenCV Laplacian focus measure on grayscale frames and skips blurry frames below a configurable threshold.
+- **Duplicate Frame Removal**: Uses a 64-bit perceptual average hash (`avhash` on `8x8` grayscale thumbnails via Pillow) and Hamming distance similarity comparison to filter out consecutive near-duplicate frames.
+- **Custom Start Frame**: Jump directly to any starting frame index before processing.
+- **Interactive Debug Preview**: Optionally displays processed frames in real time with the computed Laplacian quality score overlaid (press `q` to quit).
+
+## Tech Stack & Project Structure
+
+- **Language**: Python
+- **Core Libraries**: OpenCV (`cv2`), NumPy, Pillow (`PIL`)
+
+```text
+extract-image-from-video/
+├── setup.py           # Main CLI script for video frame extraction, blur filtering, and deduplication
+├── requirements.txt   # Python package dependencies
+├── LICENSE            # MIT License
+└── README.md          # Project documentation
 ```
-* and run bellow command to extract images from video
+
+## Prerequisites
+
+- Python 3.x
+- OpenCV (`opencv-python`) installed in your Python environment (required by `setup.py` in addition to `requirements.txt`)
+
+## Getting Started
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/trinhbiendich/extract-image-from-video.git
+   cd extract-image-from-video
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   pip install opencv-python
+   ```
+
+## Usage
+
 ```bash
-setup.py [-h] -p PATH -s SAVEPATH [-f FRAME] [-e EXTRACT] [-d DEBUG]
-                [-t THRESHOLD] [-rd REMOVEDUPLICATE] [-max PERCENTSAME]
+python setup.py -p <VIDEO_PATH> -s <SAVE_DIR> [OPTIONS]
 ```
-* Example :
+
+### Examples
+
+Extract sharp frames from an MP4 video starting at frame `11999` with a blur threshold of `50`:
+
 ```bash
 python setup.py -p a.mp4 -f 11999 -t 50 -s C:\imgs\ -e True
 ```
 
-#### Parameters
+Extract frames on Linux/macOS with duplicate removal (skip frames at least `95%` similar) and live preview enabled:
 
-* `-p` or `--path` : path to input video path *`Require`*
-* `-s` or `--savepath` : path of folder will save images *`Require`*
-* `-f` or `--frame` : frame to start taken **default** is `0`
-* `-e` or `--extract` : flag to enable extract images **default** `False` 
-* `-d` or `--debug` : flag to enable show image **default** `False`
-* `-t` or `--threshold` : focus measures that fall below this value will be considered 'blurry' **default** `60`
-* `-rd` or `--removeduplicate` : flag to enable remove the same images **default** `False`
-* `-max` or `--percentsame` : the ratio value between two images **default** `95%`
+```bash
+python setup.py -p input.mp4 -s ./output/ -e True -rd True -max 95 -d True
+```
 
-_**Note:**_ _Currently, the code support for MP4 and AVI only_
+> **Notes:**
+> - Make sure the output directory exists and include a trailing path separator (`/` or `\`) in `-s`/`--savepath` since filenames are appended directly to it.
+> - Currently tested with **MP4** and **AVI** video formats.
+
+### CLI Options
+
+| Flag | Long Flag | Required | Default | Description |
+| :--- | :--- | :---: | :---: | :--- |
+| `-p` | `--path` | Yes | — | Path to the input video file |
+| `-s` | `--savepath` | Yes | — | Output directory path for saved PNG images (include trailing slash) |
+| `-f` | `--frame` | No | `0` | Starting frame index to begin extraction |
+| `-e` | `--extract` | No | `False` | Enable saving extracted frames to disk (e.g., `-e True`) |
+| `-d` | `--debug` | No | `False` | Display frames with overlaid quality score in an OpenCV window (press `q` to stop) |
+| `-t` | `--threshold` | No | `60.0` | Minimum Laplacian focus score; frames below this value are skipped as blurry |
+| `-rd` | `--removeduplicate` | No | `False` | Enable perceptual-hash duplicate frame removal (e.g., `-rd True`) |
+| `-max` | `--percentsame` | No | `95` | Maximum allowed similarity percentage (`0–100`) between consecutive frames when deduplicating |
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
